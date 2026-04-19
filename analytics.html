@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LegalHub - Analytics & Charts">
+  <title>Analytics — LegalHub</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <div class="dashboard-layout" id="app"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    if (!protectPage()) throw new Error('Not logged in');
+    initMockData();
+
+    document.getElementById('app').innerHTML =
+      buildSidebar('analytics') +
+      '<div class="main-content">' +
+        buildHeader('Analytics') +
+        '<div class="page-content">' +
+          '<div class="page-header">' +
+            '<div>' +
+              '<h2 class="page-title">Analytics Overview</h2>' +
+              '<p class="page-subtitle">Charts and data visualizations</p>' +
+            '</div>' +
+          '</div>' +
+
+          // Stats
+          '<div class="stats-grid" style="grid-template-columns:repeat(auto-fit, minmax(180px,1fr));">' +
+            '<div class="stat-card bg-indigo"><div class="icon">👁️</div><div class="value">54.2K</div><div class="label">Page Views</div></div>' +
+            '<div class="stat-card bg-cyan"><div class="icon">🔄</div><div class="value">32.4%</div><div class="label">Bounce Rate</div></div>' +
+            '<div class="stat-card bg-green"><div class="icon">⏱️</div><div class="value">4:32</div><div class="label">Avg Session</div></div>' +
+            '<div class="stat-card bg-amber"><div class="icon">🎯</div><div class="value">67.8%</div><div class="label">Conversion</div></div>' +
+          '</div>' +
+
+          // Charts Row 1
+          '<div class="charts-grid">' +
+            '<div class="chart-card">' +
+              '<div class="chart-card-header"><h3>Monthly User Growth</h3></div>' +
+              '<div class="chart-container"><canvas id="barChart"></canvas></div>' +
+            '</div>' +
+            '<div class="chart-card">' +
+              '<div class="chart-card-header"><h3>Traffic Sources</h3></div>' +
+              '<div class="chart-container"><canvas id="pieChart"></canvas></div>' +
+            '</div>' +
+          '</div>' +
+
+          // Chart Row 2 - Full width
+          '<div class="chart-card" style="margin-top:20px;">' +
+            '<div class="chart-card-header"><h3>Revenue vs Expenses</h3></div>' +
+            '<div class="chart-container"><canvas id="lineChart"></canvas></div>' +
+          '</div>' +
+
+          // Top Products Table
+          '<div class="card" style="margin-top:20px;">' +
+            '<h3 style="margin-bottom:16px;font-size:16px;">Top Performing Products</h3>' +
+            '<div class="table-container" style="border:none;box-shadow:none;">' +
+              '<table class="data-table">' +
+                '<thead><tr><th>Product</th><th>Sales</th><th>Revenue</th><th>Growth</th></tr></thead>' +
+                '<tbody>' +
+                  '<tr><td>🎧 Wireless Headphones</td><td>1,247</td><td><strong>$99,726</strong></td><td><span class="badge badge-green">↑ 24%</span></td></tr>' +
+                  '<tr><td>⌚ Smart Watch</td><td>892</td><td><strong>$222,991</strong></td><td><span class="badge badge-green">↑ 18%</span></td></tr>' +
+                  '<tr><td>⌨️ Mechanical Keyboard</td><td>634</td><td><strong>$82,413</strong></td><td><span class="badge badge-yellow">↑ 5%</span></td></tr>' +
+                  '<tr><td>📷 Webcam HD</td><td>501</td><td><strong>$35,064</strong></td><td><span class="badge badge-red">↓ 3%</span></td></tr>' +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>' +
+
+        '</div>' +
+      '</div>';
+
+    // ===== CHARTS =====
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    // Bar Chart - User Growth
+    new Chart(document.getElementById('barChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets: [{
+          label: 'New Users',
+          data: [120, 190, 170, 250, 310, 280, 340, 420, 390, 480, 520, 610],
+          backgroundColor: 'rgba(99,102,241,0.7)',
+          borderColor: '#6366f1',
+          borderWidth: 2,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true }
+        }
+      }
+    });
+
+    // Pie Chart - Traffic Sources
+    new Chart(document.getElementById('pieChart'), {
+      type: 'pie',
+      data: {
+        labels: ['Organic Search', 'Direct', 'Social Media', 'Referral', 'Email'],
+        datasets: [{
+          data: [40, 25, 18, 10, 7],
+          backgroundColor: ['#6366f1','#06b6d4','#10b981','#f59e0b','#f43f5e'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { padding: 14, usePointStyle: true } }
+        }
+      }
+    });
+
+    // Line Chart - Revenue vs Expenses
+    new Chart(document.getElementById('lineChart'), {
+      type: 'line',
+      data: {
+        labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets: [
+          {
+            label: 'Revenue',
+            data: [18000,22000,19500,28000,25000,32000,29000,35000,31000,38000,34000,42000],
+            borderColor: '#6366f1',
+            backgroundColor: 'rgba(99,102,241,0.1)',
+            fill: true,
+            borderWidth: 3,
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: '#6366f1'
+          },
+          {
+            label: 'Expenses',
+            data: [12000,14000,13500,16000,15000,18000,17000,20000,18500,21000,19500,23000],
+            borderColor: '#ef4444',
+            backgroundColor: 'rgba(239,68,68,0.1)',
+            fill: true,
+            borderWidth: 3,
+            tension: 0.4,
+            pointRadius: 4,
+            pointBackgroundColor: '#ef4444'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'top', labels: { padding: 20, usePointStyle: true } }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { ticks: { callback: function(v) { return '$' + (v/1000) + 'k'; } } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

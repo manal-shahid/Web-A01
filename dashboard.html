@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LegalHub Dashboard - Overview">
+  <title>Dashboard — LegalHub</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <div class="dashboard-layout" id="app"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    // Protect this page
+    if (!protectPage()) throw new Error('Not logged in');
+    initMockData();
+
+    // Get data for stats
+    var users = getData('dashboardUsers') || [];
+    var products = getData('products') || [];
+    var totalUsers = users.length;
+    var totalOrders = 284;
+    var totalRevenue = 0;
+    for (var i = 0; i < products.length; i++) {
+      totalRevenue += products[i].price * products[i].quantity;
+    }
+    var activeUsers = 0;
+    for (var i = 0; i < users.length; i++) {
+      if (users[i].status === 'Active') activeUsers++;
+    }
+
+    // Build the page
+    document.getElementById('app').innerHTML =
+      buildSidebar('dashboard') +
+      '<div class="main-content">' +
+        buildHeader('Dashboard') +
+        '<div class="page-content">' +
+
+          // Stats Cards
+          '<div class="stats-grid">' +
+            '<div class="stat-card bg-indigo">' +
+              '<div class="icon">👥</div>' +
+              '<div class="value">' + totalUsers + '</div>' +
+              '<div class="label">Total Users</div>' +
+              '<div class="change">↑ 12% this month</div>' +
+            '</div>' +
+            '<div class="stat-card bg-cyan">' +
+              '<div class="icon">🛒</div>' +
+              '<div class="value">' + totalOrders + '</div>' +
+              '<div class="label">Total Orders</div>' +
+              '<div class="change">↑ 8% this month</div>' +
+            '</div>' +
+            '<div class="stat-card bg-green">' +
+              '<div class="icon">💰</div>' +
+              '<div class="value">' + formatMoney(totalRevenue) + '</div>' +
+              '<div class="label">Total Revenue</div>' +
+              '<div class="change">↑ 23% this month</div>' +
+            '</div>' +
+            '<div class="stat-card bg-amber">' +
+              '<div class="icon">✅</div>' +
+              '<div class="value">' + activeUsers + '</div>' +
+              '<div class="label">Active Users</div>' +
+              '<div class="change">↑ 5% this month</div>' +
+            '</div>' +
+          '</div>' +
+
+          // Charts
+          '<div class="charts-grid">' +
+            '<div class="chart-card">' +
+              '<div class="chart-card-header"><h3>Revenue Overview</h3></div>' +
+              '<div class="chart-container"><canvas id="revenueChart"></canvas></div>' +
+            '</div>' +
+            '<div class="chart-card">' +
+              '<div class="chart-card-header"><h3>Orders by Category</h3></div>' +
+              '<div class="chart-container"><canvas id="ordersChart"></canvas></div>' +
+            '</div>' +
+          '</div>' +
+
+          // Recent Activity Table
+          '<div class="card">' +
+            '<h3 style="margin-bottom:16px;font-size:16px;">Recent Activity</h3>' +
+            '<div class="table-container" style="border:none;box-shadow:none;">' +
+              '<table class="data-table">' +
+                '<thead><tr>' +
+                  '<th>User</th><th>Action</th><th>Date</th><th>Status</th>' +
+                '</tr></thead>' +
+                '<tbody>' +
+                  '<tr>' +
+                    '<td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="background:#6366f1;">M</div> Manal Shahid</div></td>' +
+                    '<td>Placed order #1042</td>' +
+                    '<td>Apr 19, 2026</td>' +
+                    '<td><span class="badge badge-green">Completed</span></td>' +
+                  '</tr>' +
+                  '<tr>' +
+                    '<td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="background:#06b6d4;">A</div> Ayesha Naveed</div></td>' +
+                    '<td>Updated profile</td>' +
+                    '<td>Apr 18, 2026</td>' +
+                    '<td><span class="badge badge-blue">Info</span></td>' +
+                  '</tr>' +
+                  '<tr>' +
+                    '<td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="background:#10b981;">A</div> Aqsa Yaqoob</div></td>' +
+                    '<td>Added new product</td>' +
+                    '<td>Apr 18, 2026</td>' +
+                    '<td><span class="badge badge-green">Completed</span></td>' +
+                  '</tr>' +
+                  '<tr>' +
+                    '<td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="background:#f59e0b;">S</div> Shiza Najeeb</div></td>' +
+                    '<td>Submitted ticket</td>' +
+                    '<td>Apr 17, 2026</td>' +
+                    '<td><span class="badge badge-yellow">Pending</span></td>' +
+                  '</tr>' +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>' +
+
+        '</div>' +
+      '</div>';
+
+    // ===== CHARTS =====
+    Chart.defaults.font.family = "'Inter', sans-serif";
+
+    // Revenue Line Chart
+    var revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    new Chart(revenueCtx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        datasets: [{
+          label: 'Revenue ($)',
+          data: [12400, 19800, 15600, 22400, 18900, 24500, 21300, 27800, 23400, 29100, 25600, 31200],
+          borderColor: '#6366f1',
+          backgroundColor: 'rgba(99, 102, 241, 0.1)',
+          fill: true,
+          borderWidth: 3,
+          pointRadius: 4,
+          pointBackgroundColor: '#6366f1',
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { ticks: { callback: function(v) { return '$' + (v/1000) + 'k'; } } }
+        }
+      }
+    });
+
+    // Orders Doughnut Chart
+    var ordersCtx = document.getElementById('ordersChart').getContext('2d');
+    new Chart(ordersCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Electronics', 'Accessories', 'Peripherals', 'Software', 'Other'],
+        datasets: [{
+          data: [35, 25, 20, 12, 8],
+          backgroundColor: ['#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#8b5cf6'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '60%',
+        plugins: {
+          legend: { position: 'bottom', labels: { padding: 16, usePointStyle: true } }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

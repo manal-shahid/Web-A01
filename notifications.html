@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LegalHub - Notifications">
+  <title>Notifications — LegalHub</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="dashboard-layout" id="app"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    if (!protectPage()) throw new Error('Not logged in');
+    initMockData();
+
+    function renderPage() {
+      var notifs = getNotifications();
+      var unreadCount = getUnreadCount();
+
+      var listHTML = '';
+
+      if (notifs.length === 0) {
+        listHTML = '<div class="empty-state">' +
+          '<div class="empty-state-icon">🔔</div>' +
+          '<h3>No notifications</h3>' +
+          '<p>You\'re all caught up!</p>' +
+        '</div>';
+      } else {
+        listHTML = '<div class="notification-list">';
+        for (var i = 0; i < notifs.length; i++) {
+          var n = notifs[i];
+          var isUnread = !n.read;
+          var icons = { success: '✅', info: 'ℹ️', warning: '⚠️', error: '❌' };
+          var icon = icons[n.type] || 'ℹ️';
+
+          listHTML += '<div class="notification-item ' + (isUnread ? 'unread' : '') + '">';
+          listHTML += '  <div class="notif-icon">' + icon + '</div>';
+          listHTML += '  <div class="notif-body">';
+          listHTML += '    <div class="notif-title">' + n.title + '</div>';
+          listHTML += '    <div class="notif-message">' + n.message + '</div>';
+          listHTML += '    <div class="notif-time">' + timeAgo(n.time) + '</div>';
+          listHTML += '  </div>';
+          listHTML += '  <div class="notif-actions">';
+          if (isUnread) {
+            listHTML += '    <button class="btn btn-sm btn-secondary" onclick="markRead(' + n.id + ')">Mark Read</button>';
+          }
+          listHTML += '    <button class="btn btn-sm btn-danger" onclick="deleteNotif(' + n.id + ')">Delete</button>';
+          listHTML += '  </div>';
+          listHTML += '</div>';
+        }
+        listHTML += '</div>';
+      }
+
+      document.getElementById('app').innerHTML =
+        buildSidebar('notifications') +
+        '<div class="main-content">' +
+          buildHeader('Notifications') +
+          '<div class="page-content">' +
+            '<div class="page-header">' +
+              '<div>' +
+                '<h2 class="page-title">Notifications</h2>' +
+                '<p class="page-subtitle">' + unreadCount + ' unread notification' + (unreadCount !== 1 ? 's' : '') + '</p>' +
+              '</div>' +
+              '<div style="display:flex;gap:10px;">' +
+                '<button class="btn btn-secondary" onclick="markAllRead()">✓ Mark All Read</button>' +
+              '</div>' +
+            '</div>' +
+            listHTML +
+          '</div>' +
+        '</div>';
+    }
+
+    function markRead(id) {
+      markNotificationRead(id);
+      showToast('Marked as read', 'success');
+      renderPage();
+    }
+
+    function deleteNotif(id) {
+      deleteNotification(id);
+      showToast('Notification deleted', 'success');
+      renderPage();
+    }
+
+    function markAllRead() {
+      var notifs = getNotifications();
+      for (var i = 0; i < notifs.length; i++) {
+        notifs[i].read = true;
+      }
+      saveData('notifications', notifs);
+      showToast('All marked as read', 'success');
+      renderPage();
+    }
+
+    renderPage();
+  </script>
+</body>
+</html>
